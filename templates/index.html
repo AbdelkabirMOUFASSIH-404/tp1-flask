@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionnaire de tâches</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        form {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        input[type="text"] {
+            padding: 8px;
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        button[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+        }
+        #search {
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        .task-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .task-title {
+            font-size: 16px;
+        }
+        .priority-basse {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        .priority-normale {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        .priority-haute {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        .priority-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+        .badge-basse {
+            background-color: #28a745;
+            color: white;
+        }
+        .badge-normale {
+            background-color: #ffc107;
+            color: black;
+        }
+        .badge-haute {
+            background-color: #dc3545;
+            color: white;
+        }
+        .task-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .task-actions button {
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+        .task-actions a {
+            text-decoration: none;
+        }
+        button:hover {
+            opacity: 0.8;
+        }
+        .done-btn {
+            background-color: #17a2b8;
+            color: white;
+        }
+        .edit-btn {
+            background-color: #ffc107;
+            color: black;
+        }
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .completed-text {
+            color: #28a745;
+            font-weight: bold;
+            font-style: italic;
+        }
+        #errorMsg {
+            color: red;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📝 Gestionnaire de tâches</h1>
+
+    <div id="errorMsg"></div>
+
+    <form id="taskForm" action="/add" method="POST">
+        <input type="text" id="titleInput" name="title" placeholder="Nouvelle tâche" required />
+        
+        <select name="priority" id="priority">
+            <option value="basse">Basse</option>
+            <option value="normale" selected>Normale</option>
+            <option value="haute">Haute</option>
+        </select>
+        
+        <button type="submit">Ajouter</button>
+    </form>
+
+    <input type="text" id="search" placeholder="Rechercher une tâche..." />
+
+    {% if tasks %}
+    <ul id="taskList">
+        {% for task in tasks %}
+            <li class="task-item priority-{{ task.priority }}" data-title="{{ task.title|lower }}">
+                <div class="task-left">
+                    <span class="task-title">{{ task.title }}</span>
+                    <span class="priority-badge badge-{{ task.priority }}">{{ task.priority|capitalize }}</span>
+                    
+                    {% if task.done %}
+                        <span class="completed-text">✓ Terminée</span>
+                    {% endif %}
+                </div>
+                
+                <div class="task-actions">
+                    {% if not task.done %}
+                        <a href="/done/{{ task.id }}">
+                            <button class="done-btn">Terminer</button>
+                        </a>
+                    {% endif %}
+                    
+                    <a href="/edit/{{ task.id }}">
+                        <button class="edit-btn">Modifier</button>
+                    </a>
+                    
+                    <a href="/delete/{{ task.id }}">
+                        <button class="delete-btn">Supprimer</button>
+                    </a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>Aucune tâche pour le moment</p>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>
